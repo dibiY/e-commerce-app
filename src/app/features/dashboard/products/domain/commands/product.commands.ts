@@ -1,16 +1,14 @@
 export interface CreateProductCommand {
   name: string;
-  sku: string;
+  description: string;
   price: number;
-  stock: number;
-  category: string;
+  active: boolean;
 }
 
 export interface UpdateProductCommand {
   id: number;
   name: string;
-  sku: string;
+  description: string;
   price: number;
-  stock: number;
-  category: string;
+  active: boolean;
 }

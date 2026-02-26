@@ -1,0 +1,13 @@
+@if (isOpen()) {
+  <div class="overlay" role="presentation">
+    <section class="modal confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+      <h3 id="confirm-dialog-title">{{ title() }}</h3>
+      <p>{{ message() }}</p>
+
+      <div class="actions">
+        <button type="button" class="danger" (click)="confirm()">{{ confirmLabel() }}</button>
+        <button type="button" class="secondary" (click)="cancel()">{{ cancelLabel() }}</button>
+      </div>
+    </section>
+  </div>
+}

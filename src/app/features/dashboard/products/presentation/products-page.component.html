@@ -19,16 +19,20 @@
           <tr>
             <th>ID</th>
             <th>Nom</th>
-            <th>SKU</th>
+            <th>Description</th>
             <th>Prix</th>
-            <th>Stock</th>
-            <th>Catégorie</th>
+            <th>Statut</th>
+            <th>Créé le</th>
             <th>Actions</th>
           </tr>
         </thead>
 
         <tbody>
-          @if (products().length === 0) {
+          @if (loadingProducts()) {
+            <tr>
+              <td colspan="7" class="empty">Chargement des produits...</td>
+            </tr>
+          } @else if (products().length === 0) {
             <tr>
               <td colspan="7" class="empty">Aucun produit.</td>
             </tr>
@@ -37,10 +41,14 @@
               <tr>
                 <td>{{ product.id }}</td>
                 <td>{{ product.name }}</td>
-                <td>{{ product.sku }}</td>
+                <td>{{ product.description }}</td>
                 <td>{{ product.price | currency: 'EUR' }}</td>
-                <td>{{ product.stock }}</td>
-                <td>{{ product.category }}</td>
+                <td>
+                  <span [class]="product.active ? 'status active' : 'status inactive'">
+                    {{ product.active ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td>{{ product.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
                 <td class="row-actions">
                   <button type="button" class="secondary" (click)="openEditModal(product)">Modifier</button>
                   <button type="button" class="danger" (click)="requestDelete(product)">Supprimer</button>
@@ -53,77 +61,54 @@
     </div>
   </article>
 
-  @if (isFormModalOpen()) {
-    <div class="overlay" role="presentation">
-      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
-        <header class="modal-header">
-          <h3 id="product-modal-title">{{ isEditing() ? 'Modifier produit' : 'Ajouter produit' }}</h3>
-          <button type="button" class="icon-btn" (click)="closeFormModal()" aria-label="Fermer">✕</button>
-        </header>
+  <app-ui-modal
+    [isOpen]="isFormModalOpen()"
+    [title]="isEditing() ? 'Modifier produit' : 'Ajouter produit'"
+    titleId="product-modal-title"
+    closeLabel="Fermer"
+    (closed)="closeFormModal()"
+  >
+    <form class="product-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label>
+        Nom
+        <input type="text" formControlName="name" />
+      </label>
 
-        <form class="product-form" [formGroup]="form" (ngSubmit)="onSubmit()">
-          <label>
-            Nom
-            <input type="text" formControlName="name" />
-          </label>
+      <label>
+        Description
+        <input type="text" formControlName="description" />
+      </label>
 
-          <label>
-            SKU
-            <input type="text" formControlName="sku" />
-          </label>
+      <label>
+        Prix
+        <input type="number" formControlName="price" min="0" step="0.01" />
+      </label>
 
-          <label>
-            Prix
-            <input type="number" formControlName="price" min="0" step="0.01" />
-          </label>
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="active" />
+        <span>Produit actif</span>
+      </label>
 
-          <label>
-            Stock
-            <input type="number" formControlName="stock" min="0" step="1" />
-          </label>
-
-          <label>
-            Catégorie
-            <input type="text" formControlName="category" />
-          </label>
-
-          @if (formSubmitted() && form.invalid) {
-            <p class="error" role="alert">Tous les champs sont obligatoires avec des valeurs valides.</p>
-          }
-
-          <div class="actions">
-            <button type="submit">{{ submitLabel() }}</button>
-            <button type="button" class="secondary" (click)="closeFormModal()">Annuler</button>
-          </div>
-        </form>
-      </section>
-    </div>
-  }
-
-  @if (pendingDeleteProduct(); as product) {
-    <div class="overlay" role="presentation">
-      <section class="modal confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
-        <h3 id="confirm-delete-title">Confirmer la suppression</h3>
-        <p>
-          Voulez-vous vraiment supprimer <strong>{{ product.name }}</strong> ?
-        </p>
-
-        <div class="actions">
-          <button type="button" class="danger" (click)="confirmDelete()">Supprimer</button>
-          <button type="button" class="secondary" (click)="cancelDelete()">Annuler</button>
-        </div>
-      </section>
-    </div>
-  }
-
-  @if (toasts().length > 0) {
-    <div class="toast-stack" aria-live="polite" aria-atomic="true">
-      @for (toast of toasts(); track toast.id) {
-        <div [class]="'toast toast-' + toast.type">
-          <span>{{ toast.message }}</span>
-          <button type="button" class="icon-btn" (click)="removeToast(toast.id)" aria-label="Fermer notification">✕</button>
-        </div>
+      @if (formSubmitted() && form.invalid) {
+        <p class="error" role="alert">Tous les champs sont obligatoires avec des valeurs valides.</p>
       }
-    </div>
-  }
+
+      <div class="actions">
+        <button type="submit">{{ submitLabel() }}</button>
+        <button type="button" class="secondary" (click)="closeFormModal()">Annuler</button>
+      </div>
+    </form>
+  </app-ui-modal>
+
+  <app-confirm-dialog
+    [isOpen]="!!pendingDeleteProduct()"
+    title="Confirmer la suppression"
+    [message]="pendingDeleteProduct() ? 'Voulez-vous vraiment supprimer ' + pendingDeleteProduct()!.name + ' ?' : ''"
+    confirmLabel="Supprimer"
+    cancelLabel="Annuler"
+    (confirmed)="confirmDelete()"
+    (canceled)="cancelDelete()"
+  />
+
+  <app-toast-container />
 </section>

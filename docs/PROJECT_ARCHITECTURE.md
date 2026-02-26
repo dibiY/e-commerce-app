@@ -7,7 +7,7 @@ Ce document explique la structure du projet, les choix d’architecture, et la m
 Application Angular orientée dashboard admin pour la gestion e-commerce.
 
 Objectif actuel:
-- Mettre en place une base solide pour la gestion des produits.
+- Mettre en place une base solide pour la gestion des produits et utilisateurs.
 - Utiliser une architecture DDD/Clean pour faciliter la maintenance.
 - Garder une UI moderne (sidebar, navbar, modales, confirmations, toasts).
 
@@ -26,6 +26,12 @@ src/
   app/
     app.ts
     app.routes.ts
+    shared/
+      ui/
+        modal/
+        confirm-dialog/
+        toast/
+        services/
     features/
       dashboard/
         dashboard.routes.ts
@@ -35,11 +41,16 @@ src/
           application/
           infrastructure/
           presentation/
+        users/
+          domain/
+          application/
+          infrastructure/
+          presentation/
 ```
 
-## 4) Architecture DDD/Clean appliquée sur Products
+## 4) Architecture DDD/Clean appliquée sur Products & Users
 
-La feature Produits suit 4 couches:
+Les features Produits et Utilisateurs suivent 4 couches:
 
 ### Domain (métier pur)
 
@@ -75,10 +86,11 @@ Rôle:
 - Implémenter les interfaces du domain.
 
 Contenu:
-- `repositories/in-memory-product.repository.ts`
+- Produits: `repositories/http-product.repository.ts`
+- Utilisateurs: `repositories/http-user.repository.ts`
 
-Évolution prévue:
-- Remplacer ce repository mémoire par un repository HTTP Spring Boot sans changer le domain.
+Note:
+- Les deux features sont branchées sur Spring Boot local (`http://localhost:8080`).
 
 ### Presentation (UI)
 
@@ -88,7 +100,9 @@ Rôle:
 
 Contenu:
 - `products-page.component.*`
-- `forms/product-form.factory.ts` (factory + mapping pour un composant plus lisible)
+- `users-page.component.*`
+- `forms/*-form.factory.ts` (factory + mapping pour des composants lisibles)
+- Composants UI partagés dans `app/shared/ui`
 
 UI/UX déjà livrée:
 - Bouton Ajouter Produit avec modal.
@@ -96,20 +110,34 @@ UI/UX déjà livrée:
 - Suppression avec dialog de confirmation.
 - Toast notifications typées (`success`, `error`, `alert`).
 
-## 5) Flux CRUD actuel
+## 5) Couche UI partagée (anti-duplication)
+
+Pour éviter la duplication entre Produits et Utilisateurs:
+
+- `shared/ui/modal/ui-modal.component.*`: modal générique
+- `shared/ui/confirm-dialog/confirm-dialog.component.*`: confirmation générique
+- `shared/ui/services/toast.service.ts`: gestion centralisée des toasts
+- `shared/ui/toast/toast-container.component.*`: rendu unique des notifications
+
+Bénéfices:
+- Uniformité UX
+- Maintenance simplifiée
+- Réutilisation rapide sur de nouvelles features
+
+## 6) Flux CRUD actuel
 
 1. L’utilisateur interagit avec la page Produits.
 2. Le composant appelle `ProductsFacade`.
 3. La façade appelle un use-case (Create/Update/Delete/List).
 4. Le use-case dépend du contrat `ProductRepository`.
-5. L’implémentation active (`InMemoryProductRepository`) exécute l’opération.
+5. L’implémentation HTTP exécute l’opération vers Spring Boot.
 6. La façade recharge l’état (signals) et la UI se met à jour.
 
-## 6) Câblage DI et routing
+## 7) Câblage DI et routing
 
-Le câblage de la feature est fait dans les routes dashboard.
+Le câblage des features est fait dans les routes dashboard.
 
-- Route: `dashboard/products`
+- Routes: `dashboard/products`, `dashboard/users`
 - Providers de feature: repository + use-cases + facade
 
 Ce choix permet:
@@ -117,7 +145,7 @@ Ce choix permet:
 - D’éviter des singletons globaux inutiles.
 - De garder la possibilité de changer l’implémentation technique facilement.
 
-## 7) Conventions de développement (équipe)
+## 8) Conventions de développement (équipe)
 
 ### Règles de base
 
@@ -135,40 +163,41 @@ Ce choix permet:
 5. Créer la page/composants dans `presentation`.
 6. Déclarer les providers au niveau route feature.
 
-### Pour migrer de InMemory vers API Spring
+### Pour intégrer une nouvelle API backend
 
-- Garder l’interface `ProductRepository` inchangée.
-- Ajouter `HttpProductRepository` dans infrastructure.
-- Mapper DTO API <-> entités/commandes.
-- Changer seulement le provider dans la route.
+- Garder l’interface repository du domain inchangée.
+- Ajouter un repository HTTP dans infrastructure.
+- Créer DTO + mapper API <-> entités/commandes.
+- Changer seulement le provider de route.
 
-## 8) Qualité et maintenabilité
+## 9) Qualité et maintenabilité
 
 Bonnes pratiques recommandées:
 - Ajouter des tests unitaires sur les use-cases/facade.
 - Ajouter des tests composants pour les interactions modales/toasts.
 - Centraliser les messages UI (toasts, erreurs) si l’app grossit.
-- Introduire un dossier `shared` pour les composants transverses (dialog, toast) si réutilisation.
+- Réutiliser les composants `shared/ui` au lieu de recréer modales/toasts par feature.
 
-## 9) Démarrage rapide
+## 10) Démarrage rapide
 
 - Développement: `npm start`
 - Build: `npm run build`
 - Tests: `npm test`
 
-## 10) État actuel et prochaines étapes
+## 11) État actuel et prochaines étapes
 
 État actuel:
 - Base dashboard stable
-- CRUD produits fonctionnel
-- Architecture DDD/Clean appliquée
+- CRUD produits fonctionnel (API Spring)
+- CRUD utilisateurs fonctionnel (API Spring)
+- Architecture DDD/Clean + UI shared appliquée
 
 Prochaines étapes recommandées:
-1. Brancher Spring Boot via repository HTTP.
-2. Ajouter validation métier plus stricte (ex: SKU unique).
-3. Ajouter pagination/filtrage/recherche côté produit.
+1. Ajouter pagination/filtrage/recherche côté listes.
+2. Renforcer la validation métier côté frontend (patterns email/téléphone, règles métier produit).
+3. Ajouter interceptors (auth, logging, gestion d’erreurs centralisée).
 4. Ajouter authentification/autorisation admin.
 
 ---
 
-Si vous rejoignez le projet, commencez par lire ce document puis le code de la feature Produits: c’est la référence d’architecture pour les prochains modules.
+Si vous rejoignez le projet, commencez par lire ce document puis le code des features Produits/Utilisateurs: ce sont les références d’architecture pour les prochains modules.

@@ -5,7 +5,7 @@ import { PRODUCT_REPOSITORY } from '../tokens/product-repository.token';
 export class DeleteProductUseCase {
   private readonly repository = inject(PRODUCT_REPOSITORY);
 
-  execute(id: number): boolean {
-    return this.repository.delete(id);
+  async execute(id: number): Promise<boolean> {
+    return await this.repository.delete(id);
   }
 }

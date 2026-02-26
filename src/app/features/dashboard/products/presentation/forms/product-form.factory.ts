@@ -4,18 +4,16 @@ import { Product } from '../../domain/entities/product.entity';
 
 export type ProductFormModel = {
   name: FormControl<string>;
-  sku: FormControl<string>;
+  description: FormControl<string>;
   price: FormControl<number | null>;
-  stock: FormControl<number | null>;
-  category: FormControl<string>;
+  active: FormControl<boolean>;
 };
 
 export type ProductFormRawValue = {
   name: string;
-  sku: string;
+  description: string;
   price: number | null;
-  stock: number | null;
-  category: string;
+  active: boolean;
 };
 
 export function createProductForm(): FormGroup<ProductFormModel> {
@@ -24,19 +22,15 @@ export function createProductForm(): FormGroup<ProductFormModel> {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(2)]
     }),
-    sku: new FormControl('', {
+    description: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required, Validators.minLength(3)]
     }),
     price: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(0)]
     }),
-    stock: new FormControl<number | null>(null, {
-      validators: [Validators.required, Validators.min(0)]
-    }),
-    category: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required]
+    active: new FormControl(true, {
+      nonNullable: true
     })
   });
 }
@@ -44,29 +38,26 @@ export function createProductForm(): FormGroup<ProductFormModel> {
 export function emptyProductFormValue(): ProductFormRawValue {
   return {
     name: '',
-    sku: '',
+    description: '',
     price: null,
-    stock: null,
-    category: ''
+    active: true
   };
 }
 
 export function mapRawValueToCreateCommand(raw: ProductFormRawValue): CreateProductCommand {
   return {
     name: raw.name.trim(),
-    sku: raw.sku.trim(),
-    category: raw.category.trim(),
+    description: raw.description.trim(),
     price: Number(raw.price),
-    stock: Number(raw.stock)
+    active: raw.active
   };
 }
 
 export function mapProductToFormValue(product: Product): ProductFormRawValue {
   return {
     name: product.name,
-    sku: product.sku,
+    description: product.description,
     price: product.price,
-    stock: product.stock,
-    category: product.category
+    active: product.active
   };
 }

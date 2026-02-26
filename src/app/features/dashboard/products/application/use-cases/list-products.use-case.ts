@@ -6,7 +6,7 @@ import { PRODUCT_REPOSITORY } from '../tokens/product-repository.token';
 export class ListProductsUseCase {
   private readonly repository = inject(PRODUCT_REPOSITORY);
 
-  execute(): Product[] {
-    return this.repository.findAll();
+  async execute(): Promise<Product[]> {
+    return await this.repository.findAll();
   }
 }

@@ -17,22 +17,22 @@ export class ProductsFacade {
   readonly products = this.productsState.asReadonly();
   readonly totalProducts = computed(() => this.productsState().length);
 
-  loadProducts(): void {
-    this.productsState.set(this.listProductsUseCase.execute());
+  async loadProducts(): Promise<void> {
+    this.productsState.set(await this.listProductsUseCase.execute());
   }
 
-  create(command: CreateProductCommand): void {
-    this.createProductUseCase.execute(command);
-    this.loadProducts();
+  async create(command: CreateProductCommand): Promise<void> {
+    await this.createProductUseCase.execute(command);
+    await this.loadProducts();
   }
 
-  update(command: UpdateProductCommand): void {
-    this.updateProductUseCase.execute(command);
-    this.loadProducts();
+  async update(command: UpdateProductCommand): Promise<void> {
+    await this.updateProductUseCase.execute(command);
+    await this.loadProducts();
   }
 
-  delete(id: number): void {
-    this.deleteProductUseCase.execute(id);
-    this.loadProducts();
+  async delete(id: number): Promise<void> {
+    await this.deleteProductUseCase.execute(id);
+    await this.loadProducts();
   }
 }

@@ -1,8 +1,9 @@
 export interface Product {
   id: number;
   name: string;
-  sku: string;
+  description: string;
   price: number;
-  stock: number;
-  category: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
 }

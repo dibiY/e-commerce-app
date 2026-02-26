@@ -7,7 +7,7 @@ import { PRODUCT_REPOSITORY } from '../tokens/product-repository.token';
 export class UpdateProductUseCase {
   private readonly repository = inject(PRODUCT_REPOSITORY);
 
-  execute(command: UpdateProductCommand): Product | null {
-    return this.repository.update(command);
+  async execute(command: UpdateProductCommand): Promise<Product | null> {
+    return await this.repository.update(command);
   }
 }

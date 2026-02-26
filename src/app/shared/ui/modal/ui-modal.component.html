@@ -1,0 +1,12 @@
+@if (isOpen()) {
+  <div class="overlay" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" [attr.aria-labelledby]="titleId()">
+      <header class="modal-header">
+        <h3 [id]="titleId()">{{ title() }}</h3>
+        <button type="button" class="icon-btn" (click)="close()" [attr.aria-label]="closeLabel()">✕</button>
+      </header>
+
+      <ng-content />
+    </section>
+  </div>
+}

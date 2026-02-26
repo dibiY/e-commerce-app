@@ -1,0 +1,122 @@
+<section class="users-page">
+  <header class="page-header">
+    <div>
+      <h2>Utilisateurs</h2>
+      <p>Gérez les comptes internes et leurs informations.</p>
+    </div>
+
+    <button type="button" (click)="openCreateModal()">Ajouter Utilisateur</button>
+  </header>
+
+  <article class="card">
+    <header class="card-header">
+      <h2>Liste des Utilisateurs</h2>
+    </header>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Poste</th>
+            <th>Département</th>
+            <th>Créé le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (loadingUsers()) {
+            <tr>
+              <td colspan="8" class="empty">Chargement des utilisateurs...</td>
+            </tr>
+          } @else if (users().length === 0) {
+            <tr>
+              <td colspan="8" class="empty">Aucun utilisateur.</td>
+            </tr>
+          } @else {
+            @for (user of users(); track trackById($index, user)) {
+              <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.firstName }} {{ user.lastName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone }}</td>
+                <td>{{ user.position }}</td>
+                <td>{{ user.department }}</td>
+                <td>{{ user.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td class="row-actions">
+                  <button type="button" class="secondary" (click)="openEditModal(user)">Modifier</button>
+                  <button type="button" class="danger" (click)="requestDelete(user)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <app-ui-modal
+    [isOpen]="isFormModalOpen()"
+    [title]="isEditing() ? 'Modifier utilisateur' : 'Ajouter utilisateur'"
+    titleId="user-modal-title"
+    closeLabel="Fermer"
+    (closed)="closeFormModal()"
+  >
+    <form class="user-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label>
+        Prénom
+        <input type="text" formControlName="firstName" />
+      </label>
+
+      <label>
+        Nom
+        <input type="text" formControlName="lastName" />
+      </label>
+
+      <label>
+        Email
+        <input type="email" formControlName="email" />
+      </label>
+
+      <label>
+        Téléphone
+        <input type="text" formControlName="phone" />
+      </label>
+
+      <label>
+        Poste
+        <input type="text" formControlName="position" />
+      </label>
+
+      <label>
+        Département
+        <input type="text" formControlName="department" />
+      </label>
+
+      @if (formSubmitted() && form.invalid) {
+        <p class="error" role="alert">Tous les champs sont obligatoires avec des valeurs valides.</p>
+      }
+
+      <div class="actions">
+        <button type="submit">{{ submitLabel() }}</button>
+        <button type="button" class="secondary" (click)="closeFormModal()">Annuler</button>
+      </div>
+    </form>
+  </app-ui-modal>
+
+  <app-confirm-dialog
+    [isOpen]="!!pendingDeleteUser()"
+    title="Confirmer la suppression"
+    [message]="pendingDeleteUser() ? 'Voulez-vous vraiment supprimer ' + pendingDeleteUser()!.firstName + ' ' + pendingDeleteUser()!.lastName + ' ?' : ''"
+    confirmLabel="Supprimer"
+    cancelLabel="Annuler"
+    (confirmed)="confirmDelete()"
+    (canceled)="cancelDelete()"
+  />
+
+  <app-toast-container />
+</section>
